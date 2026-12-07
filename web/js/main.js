@@ -4,6 +4,8 @@ import { setTip, hideTip, fmt } from "./svg.js";
 import { DEFAULTS, experiment } from "./model.js";
 import { VIEWS } from "./views/index.js";
 import { runLiveChecks } from "./checks.js";
+import { renderRoom } from "./room.js";
+import { findingsHtml } from "./findings.js";
 
 const $ = (id) => document.getElementById(id);
 const stage = $("stage");
@@ -21,7 +23,7 @@ export const S = {
   regimes: { leo: true, meo: true, geo: true, heo: true },
   skyMin: 0, launchT: 0, burn: 1, launchMode: "rocket", clockT: 0, residualMin: 93, decayDay: 0,
   decayStartH: null, endsMode: "both",
-  playing: false, reduced: reducedPref,
+  playing: false, reduced: reducedPref, room: false, residualMidterm: false,
 };
 const DEFAULT_S = JSON.parse(JSON.stringify(S));
 
@@ -150,6 +152,7 @@ function enterView(id) {
   const dock = current.dock?.(ctx) || {};
   slider("slider-a", dock.a); slider("slider-b", dock.b);
   current.enter?.(ctx);
+  drawRoom();
   history.replaceState(null, "", `#view=${id}`);
   render();
 }
@@ -181,8 +184,19 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 
+function drawRoom() {
+  renderRoom($("room"), S.view, S.room, () => render());
+  const b = $("room-btn"); b.setAttribute("aria-pressed", String(S.room));
+}
+function openFindings() {
+  if (!ctx) return;
+  const d = $("findings"); d.innerHTML = findingsHtml(data);
+  d.querySelector("#fd-close").addEventListener("click", () => d.close());
+  if (!d.open) d.showModal();
+}
+
 function reset() {
-  const keep = { view: S.view, reduced: S.reduced };
+  const keep = { view: S.view, reduced: S.reduced, room: S.room };
   Object.assign(S, JSON.parse(JSON.stringify(DEFAULT_S)), keep);
   enterView(S.view);
 }
@@ -192,17 +206,22 @@ function bind() {
   $("play").addEventListener("click", () => { S.playing = !S.playing; $("play").textContent = S.playing ? "Pause" : "Play"; if (S.playing) current.play?.start?.(ctx); });
   $("step").addEventListener("click", () => { current.step?.(ctx, 1); render(); });
   $("reset").addEventListener("click", reset);
+  $("room-btn").addEventListener("click", () => { S.room = !S.room; drawRoom(); });
+  $("find-btn").addEventListener("click", openFindings);
   const motion = $("motion");
   const syncMotion = () => { motion.setAttribute("aria-pressed", String(S.reduced)); motion.textContent = `Reduced motion: ${S.reduced ? "on" : "off"}`; };
   motion.addEventListener("click", () => { S.reduced = !S.reduced; syncMotion(); render(); });
   syncMotion();
   window.addEventListener("keydown", (e) => {
     if (e.target.closest("input, select, textarea")) return;
+    if ($("findings").open) return;
     if (/^[0-9]$/.test(e.key)) { enterView(e.key === "0" ? 10 : Number(e.key)); e.preventDefault(); }
     else if (e.key === " ") { $("play").click(); e.preventDefault(); }
     else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { current.step?.(ctx, e.key === "ArrowRight" ? 1 : -1); render(); e.preventDefault(); }
     else if (e.key === "r" || e.key === "R") reset();
     else if (e.key === "p" || e.key === "P") { pin(); }
+    else if (e.key === "a" || e.key === "A") { S.room = !S.room; drawRoom(); }
+    else if (e.key === "f" || e.key === "F") { openFindings(); e.preventDefault(); }
   });
 }
 
@@ -248,6 +267,6 @@ async function main() {
   const m = location.hash.match(/view=(\d+)/);
   enterView(m ? Math.min(10, Math.max(1, Number(m[1]))) : 1);
   requestAnimationFrame(tick);
-  window.__sd2 = { S, data, set, enterView, pin, render: () => render(), ready: true };
+  window.__sd2 = { S, data, set, enterView, pin, render: () => render(), openFindings, drawRoom, ready: true };
 }
 main().catch((e) => { $("loading").textContent = `Could not load the data: ${e.message}`; console.error(e); });

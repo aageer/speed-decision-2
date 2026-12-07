@@ -7,8 +7,8 @@ import { fmt, chips, seg, button, row } from "./common.js";
 /* ---------------- View 8: residual explorer ---------------- */
 let resKey = "", res = null;
 function getResidual(ctx) {
-  const { S, data } = ctx; const i = data.cat.byId.get(S.selected);
-  const key = String(S.selected);
+  const { S, data } = ctx; const i = S.residualMidterm ? null : data.cat.byId.get(S.selected);
+  const key = S.residualMidterm ? "midterm" : String(S.selected);
   if (key !== resKey) {
     const omm = i != null ? ommFromRow(data.cat, i) : data.story.gp.fields;
     res = residualTrack(omm, 180, 0.5);
@@ -18,6 +18,7 @@ function getResidual(ctx) {
   return res;
 }
 export const residual = {
+  leave(ctx) { ctx.S.residualMidterm = false; },
   id: 8, act: "III", name: "Residual", stage: "chart",
   question: "How far is the textbook path from the catalog theory?",
   body: "Both paths start from the same position and velocity at the element epoch of the selected object. One follows the two-body model (point-mass Earth). The other follows SGP4, which adds the Earth's flattening and a drag term. The gap grows mostly along the track: the textbook object runs early or late. Select another object in View 1 or 2 to compare.",
@@ -26,8 +27,9 @@ export const residual = {
     const r = row(root);
     for (const [id, name] of [[25544, "ISS"], [20580, "Hubble"], [48274, "Tiangong"]]) {
       const i = ctx.data.cat.byId.get(id); if (i == null) continue;
-      button(r, name, () => ctx.set({ selected: id, selectedName: ctx.data.cat.name(i) }), "chip");
+      button(r, name, () => ctx.set({ selected: id, selectedName: ctx.data.cat.name(i), residualMidterm: false }), "chip");
     }
+    button(r, "ISS, midterm record (5 Oct)", () => ctx.set({ residualMidterm: true }), "chip");
   },
   dock(ctx) { return { a: { label: "Minutes from epoch", min: 0, max: 180, step: 0.5, value: ctx.S.residualMin, format: (v) => `${fmt(v, 1)}<small> min</small>`, onInput: (v) => ctx.set({ residualMin: v }) } }; },
   play: { can: () => true, tick(ctx, dt) { ctx.S.residualMin = (ctx.S.residualMin + dt * 10) % 180; } },

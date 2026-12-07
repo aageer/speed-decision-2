@@ -25,7 +25,11 @@ The midterm showed one sharp rule: at 420 km, launched sideways, **speed alone d
 
 All views share one state: selected object, height brush, (r, v, γ), time, drag parameter B and pins. Every view carries a model badge (catalog, SGP4, two-body model, simulation, derived) and a strip of the checks behind its numbers.
 
-Keys: `1`–`0` views, `Space` play/pause, `←`/`→` step, `R` reset, `P` pin. A reduced-motion switch is in the header (it also follows the system setting).
+Keys: `1`–`0` views, `Space` play/pause, `←`/`→` step, `R` reset, `P` pin, `A` Ask the room, `F` Findings. A reduced-motion switch is in the header (it also follows the system setting).
+
+**Ask the room (v2).** Header button or key `A`. Views 2–6 and 8–10 get a "predict, then reveal" question. The view's numbers stay hidden until Reveal; the presenter clicks an option once per raised hand, and the votes are kept in the browser and can be saved as CSV.
+
+**Findings.** Header button or key `F`: what the models show, what the catalog shows, and what neither shows. Every number in the panel is computed on the page from the same data and models.
 
 ## Screenshots
 
