@@ -1,6 +1,6 @@
 # The Speed Decision II
 
-**What keeps an orbit, and for how long?** CPS 5745 Interactive Information Visualization, Project 2 (Kean University, Fall 2026). Akhil Ageer.
+**What keeps an orbit, and for how long?** CPS 5745 Interactive Information Visualization, Project 2 (Kean University, Fall 2026). Akhil Ageer and Jason Haspil.
 
 Live app: https://speed-decision-2.vercel.app · Final report: [docs/final_report.pdf](docs/final_report.pdf) · Demo video: [media/speed_decision_2_demo.mp4](media/speed_decision_2_demo.mp4) (92 s) · Midterm (Project 1): https://the-speed-decision.vercel.app
 
