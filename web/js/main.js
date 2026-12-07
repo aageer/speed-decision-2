@@ -131,6 +131,7 @@ function setStageMode(mode, lower) {
   stage.classList.toggle("light", mode === "chart");
   stage.classList.toggle("withlower", Boolean(lower));
   globe?.setActive(mode === "globe");
+  $("nogl").hidden = !(mode === "globe" && !globe);
   if (mode !== "globe") { $("markers").replaceChildren(); }
 }
 
@@ -144,6 +145,7 @@ function enterView(id) {
   $("kicker").innerHTML = `Act ${current.act} · View ${id} · ${current.name}`;
   $("q-title").textContent = current.question;
   $("q-body").textContent = current.body;
+  $("chart").setAttribute("aria-label", `View ${id}, ${current.name}: ${current.question} The numbers are in the panel on the right.`);
   $("limits").textContent = current.limits || "";
   setStageMode(current.stage, typeof current.lower === "function" ? current.lower(ctx) : current.lower);
   $("chart").replaceChildren(); $("lower").replaceChildren();

@@ -4,7 +4,7 @@
 
 :root {
   --bg: #f6f6f3; --card: #ffffff; --card-2: #fbfbf9;
-  --ink: #101012; --ink-2: #55544f; --ink-3: #8b8a84;
+  --ink: #101012; --ink-2: #55544f; --ink-3: #6b6a64;
   --line: #dcdbd5; --grid: #ebeae5; --hover: rgba(16,16,18,.05);
   --accent: #2a78d6; --accent-soft: #e6effb;
   --good: #0b6b0b; --good-soft: #e3f2e3; --warn: #8a5a00; --warn-soft: #fbf0d9; --crit: #b4302f; --crit-soft: #f8e1e0;
@@ -155,7 +155,7 @@ svg text { font-family: var(--font-sans); }
 .room-q { margin: 0 0 2px; font: 600 16px/1.3 var(--font-display); }
 .room-opt { position: relative; display: flex; justify-content: space-between; gap: 10px; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 6px 10px; cursor: pointer; text-align: left; font-size: 13.5px; overflow: hidden; }
 .room-opt::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w, 0%); background: rgba(42,120,214,.14); }
-.room-opt > span { position: relative; } .room-opt .n { font: 600 12.5px var(--font-mono); color: var(--ink-2); }
+.room-opt > span { position: relative; } .room-opt .n { white-space: nowrap; flex: none; font: 600 12.5px var(--font-mono); color: var(--ink-2); }
 .room-opt.right { border-color: var(--good); box-shadow: inset 0 0 0 1px var(--good); } .room-opt.right .t::after { content: "  ✓ answer"; color: var(--good); font-weight: 600; }
 .room-opt.wrong { opacity: .7; }
 .room-n { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-2); }
@@ -170,3 +170,5 @@ body.room-wait #kpis, body.room-wait #inspector, body.room-wait #passport, body.
 .fd-cols section { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--card-2); }
 .fd-cols ul { margin: 10px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.45; } .fd-cols li { margin-bottom: 7px; }
 @media (max-width: 1100px) { .fd-cols { grid-template-columns: 1fr; } }
+#nogl { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%); max-width: 460px; padding: 14px 18px; border-radius: 12px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.25); color: var(--stage-ink); font-size: 14px; text-align: center; }
+#nogl[hidden] { display: none; }
