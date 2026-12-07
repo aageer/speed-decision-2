@@ -5,6 +5,7 @@
 // Frame: Earth-fixed (ECEF-like) kilometres, x = 0° lon, y = 90° E, z = north (same as globe.js).
 // Each viewport renders with a floating origin (camera at 0) so 70 m rockets stay sharp next to a
 // 6,378 km Earth; a logarithmic depth buffer covers 1 m to 1,000,000 km.
+import { audioStart, audioUpdate, audioStop, setMuted, isMuted } from "./mission_audio.js";
 import * as THREE from "three";
 import { simulateMission } from "./mission_sim.js";
 import { OMEGA, LAT_DEG, R } from "./ascent.js";
@@ -513,7 +514,7 @@ function cameras(t) {
 /* ---------------- HUD ---------------- */
 function hudHtml() {
   return `<div class="m3-top"><div><p class="m3-k">Mission · illustrative simulation</p><h2>Launch to orbit, and the booster comes home</h2></div>
-  <div class="m3-btns"><button type="button" class="m3b" id="m3-play">Pause</button><button type="button" class="m3b" id="m3-restart">Restart</button>
+  <div class="m3-btns"><button type="button" class="m3b" id="m3-play">Pause</button><button type="button" class="m3b" id="m3-restart">Restart</button><button type="button" class="m3b" id="m3-snd" aria-pressed="true" title="Engine sound (made in the browser)">Sound: on</button>
   <span class="m3-rate"><button type="button" class="m3b" data-r="0.5">½×</button><button type="button" class="m3b" data-r="1">1×</button><button type="button" class="m3b" data-r="2">2×</button></span>
   <button type="button" class="m3b m3-primary" id="m3-close">Close (Esc)</button></div></div>
   <div class="m3-stage"><div class="m3-tag m3-tl">STAGE 2 CAMERA</div><div class="m3-tag m3-tr">BOOSTER CAMERA</div>
@@ -580,10 +581,10 @@ function frame(now) {
   if (!root || root.hidden) { raf = null; return; }
   const dt = lastNow == null ? 0 : Math.min((now - lastNow) / 1000, 0.1); lastNow = now;
   if (playing) { tSim = Math.min(S.M.tEnd, tSim + dt * speedAt(tSim) * rate); if (tSim >= S.M.tEnd) playing = false; }
-  draw(); raf = requestAnimationFrame(frame);
+  draw(); audioUpdate(tSim, playing, S.M); raf = requestAnimationFrame(frame);
 }
 
-export function openMission3d(reduced = false) {
+export function openMission3d(reduced = false, opts = {}) {
   if (!S) S = build();
   if (!root) {
     const style = document.createElement("style"); style.textContent = CSS; document.head.append(style);
@@ -593,6 +594,8 @@ export function openMission3d(reduced = false) {
     const M = S.M; const sl = root.querySelector("#m3-t"); sl.max = M.tEnd;
     root.querySelector("#m3-evl").innerHTML = M.events.map((e) => `<li data-t="${e.t}"><b>${clock(e.t)}</b> ${e.label}</li>`).join("");
     root.querySelector("#m3-close").addEventListener("click", closeMission3d);
+    const snd = root.querySelector("#m3-snd");
+    snd.addEventListener("click", () => { audioStart(); setMuted(!isMuted()); snd.textContent = `Sound: ${isMuted() ? "off" : "on"}`; snd.setAttribute("aria-pressed", String(!isMuted())); });
     root.querySelector("#m3-play").addEventListener("click", () => { if (tSim >= M.tEnd) tSim = 0; playing = !playing; });
     root.querySelector("#m3-restart").addEventListener("click", () => { tSim = 0; playing = true; });
     sl.addEventListener("input", (e) => { tSim = Number(e.target.value); draw(); });
@@ -603,11 +606,12 @@ export function openMission3d(reduced = false) {
     S.texReady.then(() => { if (root && !root.hidden) draw(); });
   }
   root.hidden = false; tSim = 0; playing = !reduced; lastNow = null;
+  if (!opts.silent) audioStart();
   draw(); root.querySelector("#m3-close").focus();
   if (!raf) raf = requestAnimationFrame(frame);
 }
-export function closeMission3d() { if (root) root.hidden = true; }
+export function closeMission3d() { if (root) root.hidden = true; audioStop(); }
 export const mission3dOpen = () => Boolean(root && !root.hidden);
-export function mission3dAt(t) { if (!root) openMission3d(true); playing = false; tSim = clamp(t, 0, S.M.tEnd); draw(); }
+export function mission3dAt(t) { if (!root) openMission3d(true, { silent: true }); playing = false; tSim = clamp(t, 0, S.M.tEnd); draw(); }
 export const mission3dInfo = () => (S ? { tEnd: S.M.tEnd, tSECO: S.M.tSECO, tSep: S.M.tSep, tLand: S.M.tLand, tDeploy: S.M.tDeploy } : null);
 export const mission3dReady = () => (S ? S.texReady : Promise.resolve());
