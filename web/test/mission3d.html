@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>mission3d test</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.js", "three/addons/": "../vendor/addons/" } }</script>
+<base href="../"></head><body style="margin:0;background:#000">
+<script type="module">
+import { openMission3d, mission3dAt, mission3dInfo, mission3dReady } from "./js/mission3d.js";
+openMission3d(true);
+mission3dReady().then(() => { window.m3 = { at: mission3dAt, info: mission3dInfo }; });
+</script></body></html>

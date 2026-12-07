@@ -6,6 +6,13 @@ import { VIEWS } from "./views/index.js";
 import { runLiveChecks } from "./checks.js";
 import { renderRoom } from "./room.js";
 import { findingsHtml } from "./findings.js";
+import { openMission, missionOpen, missionAt, missionInfo } from "./mission.js";
+import { openMission3d, mission3dOpen, mission3dAt, mission3dInfo, mission3dReady } from "./mission3d.js";
+function watchMission(reduced) {
+  if (!globe) { openMission(reduced); return; }
+  globe.setActive(false); openMission3d(reduced);
+  const iv = setInterval(() => { if (!mission3dOpen()) { clearInterval(iv); globe.setActive(current?.stage === "globe"); render(); } }, 300);
+}
 
 const $ = (id) => document.getElementById(id);
 const stage = $("stage");
@@ -210,13 +217,14 @@ function bind() {
   $("reset").addEventListener("click", reset);
   $("room-btn").addEventListener("click", () => { S.room = !S.room; drawRoom(); });
   $("find-btn").addEventListener("click", openFindings);
+  $("mission-btn").addEventListener("click", () => watchMission(S.reduced));
   const motion = $("motion");
   const syncMotion = () => { motion.setAttribute("aria-pressed", String(S.reduced)); motion.textContent = `Reduced motion: ${S.reduced ? "on" : "off"}`; };
   motion.addEventListener("click", () => { S.reduced = !S.reduced; syncMotion(); render(); });
   syncMotion();
   window.addEventListener("keydown", (e) => {
     if (e.target.closest("input, select, textarea")) return;
-    if ($("findings").open) return;
+    if ($("findings").open || missionOpen() || mission3dOpen()) return;
     if (/^[0-9]$/.test(e.key)) { enterView(e.key === "0" ? 10 : Number(e.key)); e.preventDefault(); }
     else if (e.key === " ") { $("play").click(); e.preventDefault(); }
     else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { current.step?.(ctx, e.key === "ArrowRight" ? 1 : -1); render(); e.preventDefault(); }
@@ -224,6 +232,7 @@ function bind() {
     else if (e.key === "p" || e.key === "P") { pin(); }
     else if (e.key === "a" || e.key === "A") { S.room = !S.room; drawRoom(); }
     else if (e.key === "f" || e.key === "F") { openFindings(); e.preventDefault(); }
+    else if (e.key === "m" || e.key === "M") { watchMission(S.reduced); e.preventDefault(); }
   });
 }
 
@@ -269,6 +278,6 @@ async function main() {
   const m = location.hash.match(/view=(\d+)/);
   enterView(m ? Math.min(10, Math.max(1, Number(m[1]))) : 1);
   requestAnimationFrame(tick);
-  window.__sd2 = { S, data, set, enterView, pin, render: () => render(), openFindings, drawRoom, ready: true };
+  window.__sd2 = { S, data, set, enterView, pin, render: () => render(), openFindings, drawRoom, openMission, missionAt, missionInfo, openMission3d, mission3dAt, mission3dInfo, mission3dReady, ready: true };
 }
 main().catch((e) => { $("loading").textContent = `Could not load the data: ${e.message}`; console.error(e); });
